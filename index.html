@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Sổ chi tiêu</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="ban" content="1.4">
+<meta name="ban" content="1.5">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';font-src data:;img-src 'self' data:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="theme-color" content="#0c5468" media="(prefers-color-scheme:light)">
@@ -138,7 +138,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pr
 h1,h2,p{margin:0}h1{font-size:18px;font-weight:600}h2{font-size:20px;line-height:1.25;font-weight:600}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0 12px;min-height:44px;border-radius:8px}
-input{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+input,select{font:inherit;color:inherit;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
 input::placeholder{color:var(--soft);opacity:1}
 :focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 [hidden]{display:none!important}
@@ -189,6 +189,20 @@ input::placeholder{color:var(--soft);opacity:1}
 .under button{padding:0}
 .note .link{padding:0}
 .note{background:var(--field);border-radius:8px;padding:8px 8px 8px 14px;margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+
+/* hay ghi, đến hạn */
+.hay{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:3px;margin-inline:-3px}
+.hay::-webkit-scrollbar{display:none}
+.hay button{flex:none;display:flex;align-items:center;gap:8px;max-width:240px;border:1px solid var(--line);padding:0 12px 0 10px}
+.hay button span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hay .num{font-size:17px}
+#han{padding-top:20px}
+.han{padding:12px 0 6px;border-bottom:1px solid var(--line)}
+.han>div:first-child{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center}
+.han>div:first-child span span{display:block;overflow-wrap:anywhere;line-height:1.35}
+.han .num{font-size:19px}
+.han .lam{display:flex;gap:4px;align-items:center;padding-left:40px;margin-top:4px}
+.han .lam .main{padding:0 22px}
 
 .cols{display:grid;gap:36px;padding-block:20px 64px}
 @media(min-width:820px){.cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px}}
@@ -248,6 +262,8 @@ dialog form{padding:12px 16px 20px;display:grid;gap:16px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .main{flex:1 1 100%;min-height:52px}
 .acts .plain{flex:1}
 .err{color:var(--rose);font-weight:500}.acts .err{flex:1 1 100%}
+.own+.own{margin-top:10px}.own small{display:inline-block;line-height:1.4}
+#lapline{margin-top:8px}
 .own{display:flex;align-items:center;gap:12px}.own span:nth-child(2){flex:1}
 .addcat{display:flex;gap:8px}.addcat button{flex:none}
 textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background:var(--field);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
@@ -270,7 +286,7 @@ textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background
   .top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .months strong{min-width:7.6em}
   #spentlab{margin-top:4px}
-  body:not(.pt) :is(#cmp,.days),body.pt :is(.quick,#budget){display:none}
+  body:not(.pt) :is(#cmp,.days),body.pt :is(.quick,#budget,#han,#nhac){display:none}
   .under{flex-wrap:nowrap}.under button{flex:none}
   .cols{padding-block:24px 32px}
   .dayhead{position:sticky;top:0;z-index:1;background:var(--bg);padding-top:14px}
@@ -312,9 +328,12 @@ textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background
   <div class="note" id="status" role="status" hidden></div>
   <section class="quick">
     <label for="quick">Ghi nhanh</label>
+    <div class="hay" id="hay" role="group" aria-label="Ghi lại khoản hay ghi" hidden></div>
     <form id="qform"><input id="quick" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="35k cà phê"><button class="main">Ghi</button></form>
     <div class="under"><p id="qhint" class="small soft" aria-live="polite"></p><button class="link" id="full" type="button">Nhập chi tiết</button></div>
   </section>
+  <section id="han" hidden><h2 id="hanh"></h2><div id="hanl"></div></section>
+  <div class="note" id="nhac" hidden><span></span><div><button class="link" id="nhacluu" type="button">Lưu bản sao</button> <button class="link" id="nhacsau" type="button" style="margin-left:12px">Để sau</button></div></div>
   <div class="cols" id="cols" data-tab="so">
     <section>
       <h2 id="ltitle">Các khoản trong tháng</h2>
@@ -342,7 +361,8 @@ textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background
     <div class="bills" id="bills"></div></div>
   <div class="f"><label for="note">Ghi chú</label><input id="note" autocomplete="off" maxlength="120" placeholder="Cà phê với Lan"></div>
   <div class="f"><span id="cl">Nhóm</span><div class="chips" id="chips" role="radiogroup" aria-labelledby="cl"></div></div>
-  <div class="f"><label for="date">Ngày</label><div class="quickday"><input id="date" type="date"><button type="button" class="plain" data-lui="0">Hôm nay</button><button type="button" class="plain" data-lui="-1">Hôm qua</button></div></div>
+  <div class="f"><label for="date" id="datel">Ngày</label><div class="quickday"><input id="date" type="date"><button type="button" class="plain" data-lui="0">Hôm nay</button><button type="button" class="plain" data-lui="-1">Hôm qua</button></div></div>
+  <div class="f" id="lapf"><label for="lap">Lặp lại</label><select id="lap"><option value="">Không lặp lại</option><option value="tuan">Hằng tuần</option><option value="thang">Hằng tháng</option><option value="nam">Hằng năm</option></select></div>
   <div class="acts"><p class="err" id="serr" role="alert" hidden></p><button class="main" id="save">Ghi khoản này</button><button type="button" class="plain" id="again" hidden>Ghi lại cho hôm nay</button><button type="button" class="plain danger" id="del" hidden>Xóa</button></div>
 </form></dialog>
 
@@ -353,11 +373,13 @@ textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background
   <div class="f"><label for="newcat">Nhóm riêng của bạn</label><div id="own"></div>
     <div class="addcat"><input id="newcat" maxlength="30" autocomplete="off" placeholder="Tên nhóm, ví dụ Thú cưng"><button type="button" class="plain" id="addchi">Thêm vào chi</button></div>
     <button type="button" class="link" id="addthu" style="padding:0">Thêm vào nhóm thu</button></div>
+  <div class="f"><span>Khoản lặp lại</span><div id="laps"></div>
+    <p class="small soft" id="lapline" style="margin-bottom:8px">Tiền nhà, internet, lương: tới kỳ, app hiện sẵn để bạn bấm ghi.</p><button type="button" class="plain" id="lapadd">Thêm khoản lặp lại</button></div>
   <div class="f"><span>Lấy số liệu ra</span><button type="button" class="plain" id="csv">Tải tệp CSV</button><textarea id="csvout" readonly hidden aria-label="Nội dung CSV"></textarea>
     <p class="small soft" id="csvline" style="margin-top:6px">Mở được bằng Excel hoặc Google Sheets.</p></div>
   <div class="f"><span>Bản sao của sổ</span><div class="acts"><button type="button" class="plain" id="bak">Lưu bản sao</button><button type="button" class="plain" id="rest">Mở bản sao</button></div><input type="file" id="tep" accept=".json,application/json" hidden>
     <p class="small soft" id="bakline" role="status" style="margin-top:6px">Sổ chỉ nằm trong máy này. Xóa dữ liệu trình duyệt là mất sổ, nên thỉnh thoảng lưu một bản sao.</p></div>
-  <div class="f"><span>Bản đang dùng</span><p class="small soft" id="verline" role="status">Bản 1.4. App tự cập nhật khi mở lúc có mạng.</p><button type="button" class="plain" id="vercheck" style="margin-top:8px">Tìm bản mới</button></div>
+  <div class="f"><span>Bản đang dùng</span><p class="small soft" id="verline" role="status">Bản 1.5. App tự cập nhật khi mở lúc có mạng.</p><button type="button" class="plain" id="vercheck" style="margin-top:8px">Tìm bản mới</button></div>
 </form></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button type="button"></button></div>
 
@@ -389,7 +411,10 @@ const okDoc=(p,b)=>b&&typeof b==='object'&&!Array.isArray(b)&&(p==='data/users/t
   /^data\/users\/toi\/thang\/\d{4}-\d\d\/[\w-]+$/.test(p)&&Number.isFinite(b.amount)&&b.amount>0&&/^\d{4}-\d\d-\d\d$/.test(b.date)&&p.split('/')[4]===b.date.slice(0,7));
 window.SaoLuu={
   count:()=>D?Object.keys(D).filter(k=>n(k)===6).length:0,
-  save:name=>save({filename:name,data:JSON.stringify({app:'so-chi-tieu',ban:1,doc:D})}),
+  // khoản ghi sau bản sao gần nhất, và khoản cũ nhất trong số đó
+  moi:luc=>{let c=0,cu=Infinity;if(D)for(const k in D)if(n(k)===6&&D[k].at>luc){c++;cu=Math.min(cu,D[k].at)}return{c,cu}},
+  // trong bản sao ghi luôn lúc lưu, để máy mở nó không nhắc lại ngay
+  async save(name){const p='data/users/toi/cai-dat',saoLuu=Date.now();await save({filename:name,data:JSON.stringify({app:'so-chi-tieu',ban:1,doc:{...D,[p]:{...D[p],saoLuu}}})});await put(p,{...D[p],saoLuu}).catch(()=>{})},
   async open(){
     await ready;if(!D)throw{code:'unavailable'};const text=await K.open();let j;try{j=JSON.parse(text)}catch{throw{code:'format'}}
     if(j?.app!=='so-chi-tieu'||!j.doc||typeof j.doc!=='object')throw{code:'format'};
@@ -397,7 +422,13 @@ window.SaoLuu={
     // giữ mốc tháng rộng nhất và mọi nhóm riêng đang có
     const S='data/users/toi/cai-dat',a=D[S],b=add[S];
     if(a&&b){const m=new Map([...(b.cats||[]),...(a.cats||[])].map(x=>[x.id,x]));add[S]={...b,...a,cats:[...m.values()]};
+      // khoản lặp lại: giữ của cả hai, kỳ nào một bên đã ghi thì coi như đã ghi
+      const L=x=>Array.isArray(x.lap)?x.lap.filter(y=>y&&typeof y.id==='string'):[],lap=new Map(L(b).map(x=>[x.id,x]));
+      for(const x of L(a)){const y=lap.get(x.id);if(y&&y.tu===x.tu&&y.moi===x.moi){const den=[x.den||'',y.den||''].sort()[1];lap.set(x.id,{...y,...x,den,xong:[...new Set([...(x.xong||[]),...(y.xong||[])])].filter(d=>d>den).sort()})}else lap.set(x.id,x)}
+      if(lap.size)add[S].lap=[...lap.values()];
       const f=[a.first,b.first].filter(Boolean).sort(),l=[a.last,b.last].filter(Boolean).sort();if(f[0])add[S].first=f[0];if(l.length)add[S].last=l.at(-1)}
+    // máy đang có khoản riêng thì mốc sao lưu vẫn là của máy này
+    if(add[S]&&this.count()){add[S]={...add[S]};if(a?.saoLuu)add[S].saoLuu=a.saoLuu;else delete add[S].saoLuu}
     await K.putAll(add);
     Object.assign(D,deep(add));tell();return c}
 };
@@ -552,6 +583,47 @@ async function putSet(patch){
   if(!S.setReady)throw{code:'unavailable'};
   await lane('set',()=>{const r=db.doc(base+'/cai-dat');return S.setExists?r.update(patch):r.set({...patch})});
 }
+// sửa dựa trên cài đặt mới nhất, để hai lần bấm liền nhau không đè lên nhau
+async function editSet(f){
+  if(S.demo){demoSet={...demoSet,...f(demoSet)};draw();return}
+  if(!S.setReady)throw{code:'unavailable'};
+  await lane('set',async()=>{const r=db.doc(base+'/cai-dat'),s=await r.get(),p=f(s.exists?s.data():{});return s.exists?r.update(p):r.set(p)});
+}
+
+/* khoản lặp lại, nằm trong cài đặt: {id, amount, type, cat, note, moi, tu, den, xong, goc, off}
+   moi: tuan, thang, nam. tu: ngày gốc. Mọi kỳ tới hết ngày den đã ghi hoặc bỏ qua, xong là các kỳ lẻ đã xử lý sau đó. goc: khoản đã tạo ra nó. */
+const MOI={tuan:'Hằng tuần',thang:'Hằng tháng',nam:'Hằng năm'},okD=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&ymd(toD(d))===d;
+const before=d=>{const x=toD(d);x.setDate(x.getDate()-1);return ymd(x)};
+const lapOk=r=>r&&/^[\w-]+$/.test(r.id)&&r.amount>0&&r.amount<1e12&&MOI[r.moi]&&okD(r.tu);
+const lapFix=r=>({...r,type:r.type==='thu'?'thu':'chi',cat:String(r.cat||'khac'),note:String(r.note||''),den:okD(r.den)?r.den:before(r.tu),xong:Array.isArray(r.xong)?r.xong.filter(okD):[]});
+const lapList=c=>Array.isArray(c?.lap)?c.lap:[];
+const laps=()=>lapList(setg()).filter(r=>lapOk(r)&&!r.off).map(lapFix);
+const moc=(r,k)=>{const d=toD(r.tu);if(r.moi==='tuan'){d.setDate(d.getDate()+7*k);return ymd(d)}
+  const m=addM(r.tu.slice(0,7),r.moi==='nam'?12*k:k);return m+'-'+p2(Math.min(d.getDate(),dim(m)))}; // tháng ngắn thì lấy ngày cuối tháng
+const cacKy=(r,sau,toi)=>{const o=[];for(let k=0;k<5000;k++){const d=moc(r,k);if(d>toi)break;if(d>sau)o.push(d)}return o};
+const kyToi=r=>{for(let k=0;;k++){const d=moc(r,k);if(d>r.den&&!r.xong.includes(d))return d}};
+const dueId=(r,d)=>'lap-'+r.id+'-'+d;
+const dues=()=>laps().flatMap(r=>cacKy(r,r.den,today()).filter(d=>!r.xong.includes(d)).map(d=>({r,d}))).sort((a,b)=>a.d.localeCompare(b.d)||a.r.id.localeCompare(b.r.id));
+const xuly=(r,d)=>{const x=new Set(r.xong.filter(y=>y>r.den));let den=r.den;if(d>den)x.add(d);for(const k of cacKy(r,den,[...x].sort().at(-1)||''))if(x.delete(k))den=k;else break;return{...r,den,xong:[...x].sort()}};
+const tralai=(r,d)=>d>r.den?{...r,xong:r.xong.filter(y=>y!==d)}:{...r,den:before(d),xong:[...new Set([...cacKy(r,d,r.den),...r.xong])].sort()};
+const editLap=(id,f)=>editSet(c=>({lap:lapList(c).map(r=>r?.id===id&&lapOk(r)?f(lapFix(r)):r)}));
+const addLap=r=>editSet(c=>({lap:[...lapList(c),r]}));
+const lapOf=t=>t&&laps().find(r=>r.goc===t.id||t.id.startsWith('lap-'+r.id+'-'));
+const lapNote=r=>MOI[r.moi].toLowerCase()+', '+(r.moi==='tuan'?WD[toD(r.tu).getDay()].toLowerCase():r.moi==='thang'?'ngày '+ +r.tu.slice(8):dm(r.tu));
+/* ô Lặp lại trong bảng nhập: tạo, đổi hoặc bỏ, sau khi khoản đã lưu xong */
+async function syncLap(t,old,moi){
+  const r=lapOf(old||t),{amount,type,cat,note,date}=t,v={amount,type,cat,note};
+  if(!r)return moi?addLap({id:uidNew(),...v,moi,tu:date,den:date,xong:[],goc:t.id}):0;
+  if(!moi)return editLap(r.id,x=>({...x,off:true}));
+  const first=r.goc===t.id&&old&&r.den===old.date&&r.tu===old.date&&!r.xong.length; // chưa tới kỳ nào khác thì theo khoản gốc
+  if(first)return editLap(r.id,x=>({...x,...v,moi,tu:date,den:date}));
+  if(moi!==r.moi)return editLap(r.id,x=>({...x,moi,tu:date,den:x.den>date?x.den:date,xong:[]}));
+}
+function record(r,d){const t={id:dueId(r,d),amount:r.amount,type:r.type,cat:r.cat,note:r.note,date:d,at:Date.now()};if(!canSave())return;commit(t,null,dueOpt(t,r,d))}
+const dueOpt=(t,r,d)=>({stay:true,done:()=>editLap(r.id,x=>xuly(x,d)),undo:()=>editLap(r.id,x=>tralai(x,d)),redo:()=>openSheet(t,null,{due:{r,d}})});
+function skip(r,d){
+  editLap(r.id,x=>xuly(x,d)).then(()=>toast('Đã bỏ qua: '+(r.note||cat(r.cat).name)+', kỳ '+dm(d),'Hoàn tác',()=>editLap(r.id,x=>tralai(x,d)).catch(e=>toast(why(e))))).catch(e=>toast(why(e)));
+}
 function range(m){ // nhớ tháng đầu và cuối để xuất đủ sổ
   if(!S.setReady)return;const p={};
   if(!S.set.first||m<S.set.first)p.first=m;if(!S.set.last||m>S.set.last)p.last=m;
@@ -567,21 +639,22 @@ function toast(msg,act,fn){
   b.onclick=()=>{hide();fn?.()};if(t.matches(':popover-open'))t.hidePopover();t.showPopover();clearTimeout(tt);tt=setTimeout(hide,act?8000:4500);
 }
 const hide=()=>{const t=$('toast');if(t.matches(':popover-open'))t.hidePopover()};
-async function commit(t,old,{redo}={}){
+async function commit(t,old,{redo,stay,done,undo}={}){
   const late=setTimeout(()=>toast('Đang lưu khoản này.'),10000);
   try{
-    const p=putTx(t,old?.date);if(S.view!==t.date.slice(0,7)){S.view=t.date.slice(0,7);S.day=null;S.cat=null;sync()}
+    let off=false;const p=putTx(t,old?.date);if(!stay&&S.view!==t.date.slice(0,7)){S.view=t.date.slice(0,7);S.day=null;S.cat=null;sync()}
     const g=cat(t.cat);let said;
     toast((said=(old?'Đã sửa: ':'Đã ghi: ')+(t.type==='thu'?'thu ':'')+vnd(t.amount)+', '+g.name.toLowerCase())+'\n'+dayFull(t.date),'Hoàn tác',
-      ()=>(old?putTx(old,t.date):delTx(t)).catch(e=>toast(why(e))));
-    draw();await p;
+      ()=>{off=true;(old?putTx(old,t.date):delTx(t)).then(()=>undo?.()).catch(e=>toast(why(e)))});
+    draw();await p;if(!off)await done?.();if(off)await undo?.();
     // cả ngày đó đã chi (hoặc thu) bao nhiêu, đọc thẳng từ sổ vì tháng cũ có thể chưa mở
     const m=t.date.slice(0,7),day=(S.demo?txs(m):(await col(m).get()).docs.map(d=>clean(d.id,d.data()))).filter(x=>x.date===t.date),sp=$('toast').querySelector('span');
     if(sp.textContent===said+'\n'+dayFull(t.date))sp.textContent=said+'\n'+dayFull(t.date)+(t.type==='thu'?' đã thu ':' đã chi ')+vnd(sumOf(day,t.type));
   }catch(e){toast(why(e),redo?'Mở lại':null,redo)}finally{clearTimeout(late)}
 }
 function remove(t){
-  delTx(t).catch(e=>toast(why(e)));toast('Đã xóa: '+vnd(t.amount)+(t.note?', '+t.note:''),'Hoàn tác',()=>putTx(t).catch(e=>toast(why(e))));draw();
+  const r=lapOf(t);
+  delTx(t).catch(e=>toast(why(e)));toast('Đã xóa: '+vnd(t.amount)+(t.note?', '+t.note:'')+(r?'\nVẫn nhắc '+MOI[r.moi].toLowerCase()+', muốn thôi thì bỏ trong Cài đặt.':''),'Hoàn tác',()=>putTx(t).catch(e=>toast(why(e))));draw();
 }
 
 /* vẽ */
@@ -618,8 +691,26 @@ function draw(){
   $('demobar').hidden=!S.demo;
   const st=S.demo?'':S.err==='none'?'Chưa đọc được sổ trên máy. Đóng hẳn app rồi mở lại.':S.err==='slow'?'Sổ mở chậm hơn thường lệ.':S.err==='dead'?'Chưa đọc được sổ trên máy. Đóng hẳn app rồi mở lại.':'';
   $('status').hidden=!st;if($('status').textContent!==st)$('status').textContent=st;
-  drawCats(list,out);drawTrend();drawList(list,loading);
+  drawCats(list,out);drawTrend();drawList(list,loading);drawHan();drawHay();nhac();
 }
+let nhac=()=>{}; // nhắc lưu bản sao, chỉ có ở bản giữ sổ trong máy
+let hanMore=false;
+function drawHan(){
+  const l=S.view===today().slice(0,7)&&!S.q&&!S.cat?dues():[],n=hanMore?l.length:5;$('han').hidden=!l.length;if(!l.length){hanMore=false;$('hanl').innerHTML='';return}
+  $('hanh').textContent=l.length+' khoản đến hạn';
+  $('hanl').innerHTML=l.slice(0,n).map(({r,d})=>{const c=cat(r.cat),name=r.note||c.name,at=' data-id="'+esc(r.id)+'" data-d="'+d+'" aria-label="';
+    return'<div class="han"><div><i class="bill" style="--c:'+esc(c.color)+'"></i><span><span>'+esc(name)+'</span><span class="small soft">'+dayFull(d)+'</span></span><span class="num '+(r.type==='thu'?'in">+':'ra">')+vnd(r.amount)+'</span></div><div class="lam"><button type="button" class="main" data-lam="ghi"'+at+'Ghi '+esc(name)+', '+dm(d)+'">Ghi</button><button type="button" class="link" data-lam="sua"'+at+'Sửa rồi ghi '+esc(name)+', '+dm(d)+'">Sửa</button><button type="button" class="link" data-lam="bo"'+at+'Bỏ qua '+esc(name)+', '+dm(d)+'">Bỏ qua</button></div></div>'}).join('')+(l.length>n?'<button type="button" class="link" id="hanmore" style="padding:0">Xem thêm '+(l.length-n)+' khoản đến hạn</button>':'');
+}
+/* các khoản giống hệt nhau đã ghi từ ba lần trong 60 ngày */
+let hayL=[];
+function drawHay(){
+  const g=new Map(),from=shift(-60),to=today();
+  for(const t of all()){if(t.date<from||t.date>to||t.id.startsWith('lap-'))continue;const k=[t.type,t.cat,t.amount,t.note.trim().toLowerCase()].join('|'),x=g.get(k);if(!x)g.set(k,{t,n:1});else{x.n++;if(t.at>x.t.at)x.t=t}}
+  hayL=S.view===to.slice(0,7)?[...g.values()].filter(x=>x.n>2).sort((a,b)=>b.n-a.n||b.t.at-a.t.at).slice(0,6).map(x=>x.t):[];
+  const h=hayL.map((t,i)=>{const c=cat(t.cat),n=t.note||c.name;return'<button type="button" data-i="'+i+'" aria-label="Ghi '+esc(n)+' '+vnd(t.amount)+' cho hôm nay"><i class="bill" style="--c:'+esc(c.color)+'"></i><span>'+esc(n)+'</span><span class="num '+(t.type==='thu'?'in':'ra')+'">'+(t.amount%1000?vnd(t.amount):gon(t.amount))+'</span></button>'}).join('');
+  $('hay').hidden=!h;if($('hay').dataset.h!==h){$('hay').innerHTML=h;$('hay').dataset.h=h}
+}
+const gon=n=>n%1e6?n<1e6?n/1e3+'k':grp(n)+NB+'đ':n<1e9?n/1e6+NB+'tr':grp(n)+NB+'đ';
 function drawCats(list,out){
   const by={};for(const t of list)if(t.type==='chi')by[t.cat]=(by[t.cat]||0)+t.amount;
   const r=Object.entries(by).sort((a,b)=>b[1]-a[1]);
@@ -667,9 +758,11 @@ function chips(sel){
   if(!$('chips').querySelector(':checked')){const r=[...$('chips').querySelectorAll('input')].find(x=>x.value===(type()==='thu'?'thu':'khac'));if(r)r.checked=true}
 }
 function openSheet(t,old,x={}){
-  E={id:old?.id||uidNew(),old:old||null,catTouched:!!old||!!x.catTouched,dateTouched:!!old||!!t.date||!!x.dateTouched};
-  $('sh').textContent=old?'Sửa khoản':'Khoản mới';$('save').textContent=old?'Lưu thay đổi':'Ghi khoản này';
-  $('again').hidden=$('del').hidden=!old;$('serr').hidden=true;
+  E={id:old?.id||(x.due?dueId(x.due.r,x.due.d):uidNew()),old:old||null,due:x.due||null,rule:x.rule||null,catTouched:!!old||!!x.catTouched,dateTouched:!!old||!!t.date||!!x.dateTouched};
+  const R=E.rule;$('sh').textContent=R?'Khoản lặp lại':E.due?'Khoản đến hạn':old?'Sửa khoản':'Khoản mới';$('save').textContent=R?'Lưu khoản lặp lại':old?'Lưu thay đổi':'Ghi khoản này';
+  $('again').hidden=!old;$('del').hidden=!old&&!R?.id;$('del').textContent=R?'Bỏ khoản lặp lại':'Xóa';
+  $('datel').textContent=R?'Kỳ tới':'Ngày';lui.forEach(b=>{b.hidden=!!R});$('lapf').hidden=!!E.due;$('lap').options[0].hidden=$('lap').options[0].disabled=!!R;
+  $('lap').value=x.lap??(R?R.moi||'thang':lapOf(old)?.moi||'');$('serr').hidden=true;
   setType(t.type||'chi');$('amt').value=x.raw??(t.amount?grp(t.amount):'');$('note').value=t.note||'';$('date').value=t.date||today();markDay();
   chips(t.cat);$('amtline').textContent=line($('amt'),'Bấm mệnh giá để cộng dồn');
   if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0;if(!old&&!t.amount)$('amt').focus();
@@ -688,11 +781,22 @@ $('sform').onsubmit=e=>{
   const amount=amtVal($('amt'));if(!amount){er('Nhập số tiền trước đã.');$('amt').focus();return}
   const date=E.dateTouched?$('date').value:today();if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<'2000-01-01'||date>'2100'){er('Chọn ngày cho khoản này.');return}
   if(!canSave()){er('Sổ đang mở, chờ một chút rồi bấm lại.');return}
-  const t={id:E.id,amount,type:type(),cat:picked(),note:$('note').value.trim(),date,at:E.old?.at||Date.now()},old=E.old;
+  const t={id:E.id,amount,type:type(),cat:picked(),note:$('note').value.trim(),date,at:E.old?.at||Date.now()},old=E.old,due=E.due,moi=$('lap').value,was=lapList(setg());
+  if(E.rule){$('sheet').close();saveRule(E.rule,t,moi);return}
   if(!old&&$('quick').dataset.moved){$('quick').value='';delete $('quick').dataset.moved;hint()}
-  $('sheet').close();commit(t,old,{redo:()=>{openSheet(t,old,{catTouched:true});E.id=t.id}});
+  $('sheet').close();commit(t,old,due?dueOpt(t,due.r,due.d):{done:()=>syncLap(t,old,moi),undo:()=>undoLap(t,old,was),redo:()=>{openSheet(t,old,{catTouched:true,lap:moi});E.id=t.id}});
 };
-$('del').onclick=()=>{const t=E.old;$('sheet').close();remove(t)};
+// hoàn tác thì khoản lặp lại cũng về như trước lúc bấm lưu
+const undoLap=(t,old,was)=>!lapOf(t)&&!was.some(r=>r?.goc===t.id||t.id.startsWith('lap-'+r?.id+'-'))?0:editSet(c=>({lap:lapList(c).flatMap(r=>{const o=was.find(x=>x?.id===r?.id);return r?.goc===t.id||o?.goc===t.id||t.id.startsWith('lap-'+r?.id+'-')?o?[o]:[]:[r]})}));
+function saveRule(o,t,moi){
+  const{amount,type,cat,note,date}=t,v={amount,type,cat,note,moi},same=o.id&&moi===o.moi&&date===kyToi(o);
+  const p=!o.id?addLap({id:uidNew(),...v,tu:date,den:before(date),xong:[]}):editLap(o.id,x=>same?{...x,...v}:{...x,...v,tu:date,den:before(date),xong:[]});
+  p.then(()=>toast('Đã lưu: '+(note||cat_(cat))+', '+MOI[moi].toLowerCase()+'\nKỳ tới '+dayFull(date).toLowerCase())).catch(e=>toast(why(e),'Mở lại',()=>openSheet(t,null,{rule:o,lap:moi,catTouched:true})));
+}
+const cat_=id=>cat(id).name;
+$('del').onclick=()=>{
+  if(E.rule){const o=E.rule;$('sheet').close();editLap(o.id,x=>({...x,off:true})).then(()=>toast('Đã bỏ khoản lặp lại: '+(o.note||cat_(o.cat))+'. Các khoản đã ghi vẫn còn.','Hoàn tác',()=>editLap(o.id,x=>({...x,off:false})).catch(e=>toast(why(e))))).catch(e=>toast(why(e)));return}
+  const t=E.old;$('sheet').close();remove(t)};
 $('again').onclick=()=>{const t={...E.old,id:uidNew(),date:today(),at:Date.now()};delete t.pend;$('sheet').close();commit(t,null)};
 document.querySelectorAll('dialog').forEach(d=>{d.querySelector('[data-close]').onclick=()=>d.close();d.onclick=e=>{if(e.target===d&&d.dataset.dn)d.close()};d.onpointerdown=e=>{d.dataset.dn=e.target===d?'1':''};d.addEventListener('close',()=>{delete $('quick').dataset.moved;keep()})});
 
@@ -730,10 +834,21 @@ $('sum').onclick=e=>{if(e.target.id==='clear'){S.q=$('q').value='';S.cat=null;dr
 $('list').onclick=e=>{
   if(e.target.id==='demoon')return demo(true);if(e.target.id==='more'){shown+=300;return draw()}
   const id=e.target.closest('.row')?.dataset.id,t=id&&all().find(x=>x.id===id);if(t)openSheet(t,t)};
+$('hanl').onclick=e=>{
+  if(e.target.id==='hanmore'){hanMore=true;return drawHan()}
+  const b=e.target.closest('[data-lam]');if(!b)return;const r=laps().find(x=>x.id===b.dataset.id),d=b.dataset.d;if(!r)return;
+  if(b.dataset.lam==='ghi'){b.disabled=true;record(r,d)}else if(b.dataset.lam==='bo')skip(r,d);else openSheet({amount:r.amount,type:r.type,cat:r.cat,note:r.note,date:d},null,{due:{r,d},catTouched:true})};
+let hayAt=0;
+$('hay').onclick=e=>{const i=e.target.closest('button')?.dataset.i,t=hayL[i];if(!t||Date.now()-hayAt<700)return;hayAt=Date.now(); // chạm đúp chỉ ghi một lần
+  if(!canSave())return toast('Sổ đang mở, chờ một chút rồi bấm lại.');const{amount,type,cat,note}=t;commit({id:uidNew(),amount,type,cat,note,date:today(),at:Date.now()},null)};
+$('laps').onclick=e=>{const id=e.target.closest('button')?.dataset.lap,r=laps().find(x=>x.id===id);if(r)ruleSheet(r)};
+$('lapadd').onclick=()=>ruleSheet({});
+function ruleSheet(r){$('setd').close();openSheet({amount:r.amount||0,type:r.type,cat:r.cat,note:r.note,date:r.id?kyToi(r):today()},null,{rule:r,catTouched:!!r.id})}
+function drawLaps(){$('laps').innerHTML=laps().map(r=>{const c=cat(r.cat);return'<div class="own"><i class="bill" style="--c:'+esc(c.color)+'"></i><span>'+esc(r.note||c.name)+' <span class="num '+(r.type==='thu'?'in':'ra')+'">'+vnd(r.amount)+'</span><br><small class="soft">'+lapNote(r)+'. Kỳ tới '+dayFull(kyToi(r)).toLowerCase()+'</small></span><button type="button" class="link" data-lap="'+esc(r.id)+'" aria-label="Sửa '+esc(r.note||c.name)+'">Sửa</button></div>'}).join('')}
 $('budget').onclick=e=>{if(e.target.id==='budgo'){openSet();$('bud').focus()}};
 
 /* cài đặt */
-function openSet(){const b=Number(setg().budget)||0;$('bud').value=b?grp(b):'';$('budline').textContent='Để trống nếu không cần.';$('csvout').hidden=true;drawOwn();$('setd').showModal()}
+function openSet(){const b=Number(setg().budget)||0;$('bud').value=b?grp(b):'';$('budline').textContent='Để trống nếu không cần.';$('csvout').hidden=true;drawOwn();drawLaps();$('setd').showModal();$('setd').scrollTop=0}
 $('opts').onclick=openSet;
 $('bud').oninput=()=>{fmtField($('bud'));$('budline').textContent=line($('bud'),'Để trống nếu không cần.')};
 const saved=(p,msg)=>p.then(()=>msg&&toast(msg)).catch(e=>toast(S.setReady||S.demo?why(e):'Sổ đang mở, chờ một chút rồi bấm lại.'));
@@ -772,6 +887,14 @@ $('bak').onclick=async()=>{const l=$('bakline');if(!SaoLuu.count()){l.textConten
   try{await SaoLuu.save('so-chi-tieu-'+today()+'.json');l.textContent='Đã lưu bản sao với '+SaoLuu.count()+' khoản.'}catch(e){l.textContent=e?.code==='declined'?'Bạn chưa lưu bản sao.':'Chưa lưu được bản sao. Thử lại lần nữa.'}};
 $('rest').onclick=async()=>{const l=$('bakline');try{const c=await SaoLuu.open();if(S.demo)demo(false);l.textContent='Đã đưa '+c+' khoản từ bản sao vào sổ. Các khoản khác đang có vẫn giữ nguyên.';drawOwn();const b=Number(setg().budget)||0;$('bud').value=b?grp(b):''}
   catch(e){l.textContent=e?.code==='declined'?'Bạn chưa chọn tệp nào.':e?.code==='format'?'Tệp này không phải bản sao của Sổ chi tiêu.':'Chưa mở được tệp. Sổ hiện tại vẫn giữ nguyên.'}};
+/* nhắc lưu bản sao: 14 ngày có khoản mới, hoặc 30 khoản mới, kể từ bản sao gần nhất */
+nhac=()=>{
+  const luc=Number(S.set.saoLuu)||0,{c,cu}=SaoLuu.moi(luc),ng=c?Math.round((toD(today())-toD(ymd(new Date(luc||cu))))/864e5):0,b=$('nhac');
+  b.hidden=S.demo||!S.setReady&&!S.ready||!(c&&ng>=14||c>=30)||(S.set.nhacSau||'')>today();
+  if(!b.hidden)b.querySelector('span').textContent=luc?ng+' ngày chưa lưu bản sao, có '+c+' khoản mới.':'Sổ có '+c+' khoản và chưa có bản sao nào.';
+};
+$('nhacluu').onclick=async()=>{const n=SaoLuu.count();try{await SaoLuu.save('so-chi-tieu-'+today()+'.json');toast('Đã lưu bản sao với '+n+' khoản. Bạn nên cất thêm một bản ở nơi khác, ngoài máy này.')}catch(e){if(e?.code!=='declined')toast('Chưa lưu được bản sao. Thử lại lần nữa.')}};
+$('nhacsau').onclick=()=>editSet(()=>({nhacSau:shift(3)})).catch(e=>toast(why(e)));
 /* nút quay lại của điện thoại */
 window.__back=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}
   if(S.q||S.cat){S.q=$('q').value='';S.cat=null;draw();return true}if($('cols').dataset.tab==='pt'){tab('so');return true}
@@ -797,12 +920,12 @@ $('demooff').onclick=()=>demo(false);
 /* giữ những gì đang nhập khi trang có bản mới */
 const hot=window.claude?.hot;
 function snap(){const o=$('sheet').open;return{view:S.view,q:S.q,cat:S.cat,tab:$('cols').dataset.tab,demo:S.demo,quick:$('quick').value,
-  sheet:o&&{t:{type:type(),note:$('note').value,date:$('date').value,cat:picked()},raw:$('amt').value,id:E.id,old:E.old,catTouched:E.catTouched,dateTouched:E.dateTouched}}}
+  sheet:o&&{t:{type:type(),note:$('note').value,date:$('date').value,cat:picked()},raw:$('amt').value,id:E.id,old:E.old,due:E.due,rule:E.rule,lap:$('lap').value,catTouched:E.catTouched,dateTouched:E.dateTouched}}}
 function keep(){try{hot?.snapshot(snap)}catch{}}
 addEventListener('input',keep);addEventListener('change',keep);
 function start(d){
   if(d&&d.view){if(d.demo)demo(true);S.view=d.view;tab(d.tab||'so');S.cat=d.cat||null;S.q=$('q').value=d.q||'';$('quick').value=d.quick||'';
-    if(d.sheet){openSheet(d.sheet.t,d.sheet.old,{raw:d.sheet.raw});E.id=d.sheet.id;E.catTouched=d.sheet.catTouched;E.dateTouched=d.sheet.dateTouched}}
+    if(d.sheet){openSheet(d.sheet.t,d.sheet.old,{raw:d.sheet.raw,due:d.sheet.due,rule:d.sheet.rule,lap:d.sheet.lap});E.id=d.sheet.id;E.catTouched=d.sheet.catTouched;E.dateTouched=d.sheet.dateTouched}}
   hint();draw();connect();
 }
 async function connect(){
@@ -826,7 +949,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 </script>
 <script>
 {
-const $=i=>document.getElementById(i),BAN='1.4';
+const $=i=>document.getElementById(i),BAN='1.5';
 /* cài ra màn hình chính */
 let ask=null;const app=matchMedia('(display-mode: standalone)');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('caidat').hidden=app.matches});
