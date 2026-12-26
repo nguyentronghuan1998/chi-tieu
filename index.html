@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Sổ chi tiêu</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="ban" content="1.3">
+<meta name="ban" content="1.4">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';font-src data:;img-src 'self' data:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="theme-color" content="#0c5468" media="(prefers-color-scheme:light)">
@@ -122,13 +122,14 @@
 }
 </style>
 <style>
-:root{--v0:#fff;--v1:#12262d;--v2:#55676d;--v3:#dbe3e3;--v4:#f1f5f3;--v5:#0c5468;--v6:#0c5468;--v7:#fff;--v8:#b52a5c;--v9:#16798f;--v10:#12262d;--v11:#fff;--v12:#ffb3c9;}
-@media(prefers-color-scheme:dark){:root{--v0:#11191b;--v1:#e9f0f0;--v2:#a3b4b8;--v3:#2a383c;--v4:#1b272a;--v5:#0a3f4f;--v6:#7fcbdc;--v7:#062a35;--v8:#ff9dbb;--v9:#58b6cb;--v10:#e9f0f0;--v11:#12262d;--v12:#9c2450;}}
+:root{--v0:#fff;--v1:#12262d;--v2:#55676d;--v3:#dbe3e3;--v4:#f1f5f3;--v5:#0c5468;--v6:#0c5468;--v7:#fff;--v8:#b52a5c;--v9:#c62828;--v10:#1a7a3c;--v11:#12262d;--v12:#fff;--v13:#ffb3c9;}
+@media(prefers-color-scheme:dark){:root{--v0:#11191b;--v1:#e9f0f0;--v2:#a3b4b8;--v3:#2a383c;--v4:#1b272a;--v5:#0a3f4f;--v6:#7fcbdc;--v7:#062a35;--v8:#ff9dbb;--v9:#ff8f87;--v10:#7ddc97;--v11:#e9f0f0;--v12:#12262d;--v13:#9c2450;}}
 :root{color-scheme:light dark;
 --bg:var(--v0);--ink:var(--v1);--soft:var(--v2);
 --line:var(--v3);--field:var(--v4);
 --band:var(--v5);--on:#fff;--on2:#c5e0e6;--track:#ffffff2e;
 --act:var(--v6);--acton:var(--v7);--rose:var(--v8);
+--chi:var(--v9);--thu:var(--v10);--chi2:#ffaba3;--thu2:#93e8ab;
 --num:"Saira Semi Condensed","Arial Narrow",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:#0000}
@@ -202,7 +203,9 @@ input::placeholder{color:var(--soft);opacity:1}
 .row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;padding:6px 0;text-align:left;border-radius:0}
 .row span span{display:block;overflow-wrap:anywhere;line-height:1.35}
 .row .num{font-size:19px}
-.in{color:var(--act)}
+.in{color:var(--thu)}.ra{color:var(--chi)}
+.band :is(#spent,#dayline .num,.am){color:var(--chi2)}.band #got{color:var(--thu2)}
+#sform:has(#t-chi:checked) #amt{color:var(--chi)}#sform:has(#t-thu:checked) #amt{color:var(--thu)}
 .bill{display:inline-block;width:28px;height:15px;border-radius:2px;background:radial-gradient(circle at 50% 50%,#ffffffb0 0 3.5px,#0000 4px),var(--c);flex:none}
 .empty{padding:20px 0;display:grid;gap:12px;justify-items:start}
 
@@ -216,7 +219,7 @@ input::placeholder{color:var(--soft);opacity:1}
 .trend button{padding:0 0 6px;display:grid;gap:4px;justify-items:center;border-radius:4px}
 .trend div{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:120px;width:100%;border-bottom:1px solid var(--line)}
 .trend div b{width:38%;max-width:22px;border-radius:2px 2px 0 0;min-height:1px}
-.o{background:#c4406f}.g{background:var(--v9)}
+.o{background:var(--chi)}.g{background:var(--thu)}
 .trend .num{font-size:15px}.trend [aria-current] small{font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .trend small{font-size:13px;color:var(--soft)}
 .key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
@@ -248,10 +251,10 @@ dialog form{padding:12px 16px 20px;display:grid;gap:16px}
 .own{display:flex;align-items:center;gap:12px}.own span:nth-child(2){flex:1}
 .addcat{display:flex;gap:8px}.addcat button{flex:none}
 textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background:var(--field);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
-#toast{position:fixed;inset:auto 0 16px;margin:0 auto;width:min(520px,calc(100% - 32px));background:var(--v10);color:var(--v11);border:0;border-radius:10px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px}
+#toast{position:fixed;inset:auto 0 16px;margin:0 auto;width:min(520px,calc(100% - 32px));background:var(--v11);color:var(--v12);border:0;border-radius:10px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px}
 #toast span{white-space:pre-line;font-size:15px;font-variant-numeric:tabular-nums}
 #toast:not(:popover-open){display:none}
-#toast button{font-weight:600;color:var(--v12);flex:none}
+#toast button{font-weight:600;color:var(--v13);flex:none}
 
 /* điện thoại: thanh dưới cùng, phần đầu gọn, bảng nhập vừa màn hình */
 .tabs{display:none}
@@ -354,7 +357,7 @@ textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background
     <p class="small soft" id="csvline" style="margin-top:6px">Mở được bằng Excel hoặc Google Sheets.</p></div>
   <div class="f"><span>Bản sao của sổ</span><div class="acts"><button type="button" class="plain" id="bak">Lưu bản sao</button><button type="button" class="plain" id="rest">Mở bản sao</button></div><input type="file" id="tep" accept=".json,application/json" hidden>
     <p class="small soft" id="bakline" role="status" style="margin-top:6px">Sổ chỉ nằm trong máy này. Xóa dữ liệu trình duyệt là mất sổ, nên thỉnh thoảng lưu một bản sao.</p></div>
-  <div class="f"><span>Bản đang dùng</span><p class="small soft" id="verline" role="status">Bản 1.3. App tự cập nhật khi mở lúc có mạng.</p><button type="button" class="plain" id="vercheck" style="margin-top:8px">Tìm bản mới</button></div>
+  <div class="f"><span>Bản đang dùng</span><p class="small soft" id="verline" role="status">Bản 1.4. App tự cập nhật khi mở lúc có mạng.</p><button type="button" class="plain" id="vercheck" style="margin-top:8px">Tìm bản mới</button></div>
 </form></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button type="button"></button></div>
 
@@ -588,7 +591,7 @@ function draw(){
   $('mname').textContent=mName(v);
   const last=[cur,setg().last||cur].sort()[1];$('next').disabled=v>=last;
   $('spent').textContent=loading?'…':vnd(out);$('got').textContent=vnd(inn);
-  const left=inn-out;$('leftlab').textContent=left<0?'Chi quá thu':'Còn lại';$('left').textContent=vnd(Math.abs(left));
+  const left=inn-out;$('leftlab').textContent=left<0?'Chi quá thu':'Còn lại';$('left').textContent=vnd(Math.abs(left));$('left').classList.toggle('am',left<0);
   // so với cùng kỳ
   const pl=txs(addM(v,-1)).filter(t=>v!==cur||+t.date.slice(8)<=td),po=sumOf(pl,'chi'),nowOut=v===cur?sumOf(list.filter(t=>t.date<=today()),'chi'):out;
   $('cmp').textContent=!po||!nowOut?'':nowOut===po?'Bằng tháng trước':(nowOut<po?'Ít hơn ':'Nhiều hơn ')+vnd(Math.abs(nowOut-po))+(v===cur?' so với cùng kỳ tháng trước':' so với tháng trước');
@@ -620,11 +623,11 @@ function draw(){
 function drawCats(list,out){
   const by={};for(const t of list)if(t.type==='chi')by[t.cat]=(by[t.cat]||0)+t.amount;
   const r=Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  $('cats').innerHTML=!r.length?'<p class="soft" style="margin-top:8px">Tháng này chưa có khoản chi nào.</p>':r.map(([id,x])=>{const c=cat(id);return'<button type="button" class="cat" data-cat="'+esc(id)+'" aria-pressed="'+(S.cat===id)+'" style="--c:'+esc(c.color)+'"><span>'+esc(c.name)+' <small class="soft">'+Math.round(x/out*100)+'%</small></span><span class="num">'+vnd(x)+'</span><em><b style="width:'+x/r[0][1]*100+'%"></b></em></button>'}).join('');
+  $('cats').innerHTML=!r.length?'<p class="soft" style="margin-top:8px">Tháng này chưa có khoản chi nào.</p>':r.map(([id,x])=>{const c=cat(id);return'<button type="button" class="cat" data-cat="'+esc(id)+'" aria-pressed="'+(S.cat===id)+'" style="--c:'+esc(c.color)+'"><span>'+esc(c.name)+' <small class="soft">'+Math.round(x/out*100)+'%</small></span><span class="num ra">'+vnd(x)+'</span><em><b style="width:'+x/r[0][1]*100+'%"></b></em></button>'}).join('');
 }
 function drawTrend(){
   const d=win().map(m=>[m,sumOf(txs(m),'chi'),sumOf(txs(m),'thu')]),mx=Math.max(1,...d.flatMap(x=>[x[1],x[2]]));
-  $('trend').innerHTML=d.map(([m,o,g])=>'<button type="button" data-m="'+m+'"'+(m===S.view?' aria-current="true"':'')+' aria-label="'+mName(m)+': chi '+vnd(o)+', thu '+vnd(g)+'"><div><b class="o" style="height:'+o/mx*100+'%"></b><b class="g" style="height:'+g/mx*100+'%"></b></div><span class="num">'+(o?short(o):'0')+'</span><small>Th'+NB+ +m.slice(5)+'</small></button>').join('');
+  $('trend').innerHTML=d.map(([m,o,g])=>'<button type="button" data-m="'+m+'"'+(m===S.view?' aria-current="true"':'')+' aria-label="'+mName(m)+': chi '+vnd(o)+', thu '+vnd(g)+'"><div><b class="o" style="height:'+o/mx*100+'%"></b><b class="g" style="height:'+g/mx*100+'%"></b></div><span class="num ra">'+(o?short(o):'0')+'</span><small>Th'+NB+ +m.slice(5)+'</small></button>').join('');
 }
 let shown=200;
 function drawList(list,loading){
@@ -641,9 +644,9 @@ function drawList(list,loading){
     $('list').innerHTML='<div class="empty">'+(loading&&!S.err?'<p class="soft">Đang mở sổ…</p>':q||S.cat?'<p class="soft">Không có khoản nào khớp.</p>':'<p>Chưa có khoản nào. Gõ “35k cà phê” vào ô Ghi nhanh rồi bấm Ghi.</p>'+(any||S.demo?'':'<button type="button" class="plain" id="demoon">Xem thử với số liệu mẫu</button>'))+'</div>';return}
   let h='',d='';
   for(const t of l.slice(0,shown)){
-    if(t.date!==d){d=t.date;const o=sumOf(l.filter(x=>x.date===d),'chi');h+='<div class="dayhead"><span>'+dayFull(d)+'</span>'+(o?'<span class="num">'+vnd(o)+'</span>':'')+'</div>'}
+    if(t.date!==d){d=t.date;const o=sumOf(l.filter(x=>x.date===d),'chi');h+='<div class="dayhead"><span>'+dayFull(d)+'</span>'+(o?'<span class="num ra">'+vnd(o)+'</span>':'')+'</div>'}
     const c=cat(t.cat);
-    h+='<button type="button" class="row" data-id="'+esc(t.id)+'"><i class="bill" style="--c:'+esc(c.color)+'"></i><span><span>'+esc(t.note||c.name)+'</span>'+(t.note||t.pend?'<span class="small soft">'+(t.note?esc(c.name):'')+(t.pend?(t.note?', ':'')+'đang lưu':'')+'</span>':'')+'</span><span class="num'+(t.type==='thu'?' in':'')+'">'+(t.type==='thu'?'+':'')+vnd(t.amount)+'</span></button>';
+    h+='<button type="button" class="row" data-id="'+esc(t.id)+'"><i class="bill" style="--c:'+esc(c.color)+'"></i><span><span>'+esc(t.note||c.name)+'</span>'+(t.note||t.pend?'<span class="small soft">'+(t.note?esc(c.name):'')+(t.pend?(t.note?', ':'')+'đang lưu':'')+'</span>':'')+'</span><span class="num'+(t.type==='thu'?' in':' ra')+'">'+(t.type==='thu'?'+':'')+vnd(t.amount)+'</span></button>';
   }
   if(l.length>shown)h+='<button type="button" class="link" id="more" style="padding:0">Xem thêm '+(l.length-shown)+' khoản</button>';
   $('list').innerHTML=h;
@@ -823,7 +826,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 </script>
 <script>
 {
-const $=i=>document.getElementById(i),BAN='1.3';
+const $=i=>document.getElementById(i),BAN='1.4';
 /* cài ra màn hình chính */
 let ask=null;const app=matchMedia('(display-mode: standalone)');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('caidat').hidden=app.matches});
