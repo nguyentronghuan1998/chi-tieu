@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Sổ chi tiêu</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="ban" content="1.2">
+<meta name="ban" content="1.3">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';font-src data:;img-src 'self' data:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="theme-color" content="#0c5468" media="(prefers-color-scheme:light)">
@@ -249,6 +249,7 @@ dialog form{padding:12px 16px 20px;display:grid;gap:16px}
 .addcat{display:flex;gap:8px}.addcat button{flex:none}
 textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background:var(--field);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
 #toast{position:fixed;inset:auto 0 16px;margin:0 auto;width:min(520px,calc(100% - 32px));background:var(--v10);color:var(--v11);border:0;border-radius:10px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px}
+#toast span{white-space:pre-line;font-size:15px;font-variant-numeric:tabular-nums}
 #toast:not(:popover-open){display:none}
 #toast button{font-weight:600;color:var(--v12);flex:none}
 
@@ -266,7 +267,7 @@ textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background
   .top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .months strong{min-width:7.6em}
   #spentlab{margin-top:4px}
-  body:not(.pt) :is(#cmp,.days,#dayline),body.pt :is(.quick,#budget){display:none}
+  body:not(.pt) :is(#cmp,.days),body.pt :is(.quick,#budget){display:none}
   .under{flex-wrap:nowrap}.under button{flex:none}
   .cols{padding-block:24px 32px}
   .dayhead{position:sticky;top:0;z-index:1;background:var(--bg);padding-top:14px}
@@ -353,7 +354,7 @@ textarea{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;background
     <p class="small soft" id="csvline" style="margin-top:6px">Mở được bằng Excel hoặc Google Sheets.</p></div>
   <div class="f"><span>Bản sao của sổ</span><div class="acts"><button type="button" class="plain" id="bak">Lưu bản sao</button><button type="button" class="plain" id="rest">Mở bản sao</button></div><input type="file" id="tep" accept=".json,application/json" hidden>
     <p class="small soft" id="bakline" role="status" style="margin-top:6px">Sổ chỉ nằm trong máy này. Xóa dữ liệu trình duyệt là mất sổ, nên thỉnh thoảng lưu một bản sao.</p></div>
-  <div class="f"><span>Bản đang dùng</span><p class="small soft" id="verline" role="status">Bản 1.2. App tự cập nhật khi mở lúc có mạng.</p><button type="button" class="plain" id="vercheck" style="margin-top:8px">Tìm bản mới</button></div>
+  <div class="f"><span>Bản đang dùng</span><p class="small soft" id="verline" role="status">Bản 1.3. App tự cập nhật khi mở lúc có mạng.</p><button type="button" class="plain" id="vercheck" style="margin-top:8px">Tìm bản mới</button></div>
 </form></dialog>
 <div id="toast" popover="manual" role="status"><span></span><button type="button"></button></div>
 
@@ -414,6 +415,7 @@ const dim=m=>{const[a,b]=m.split('-').map(Number);return new Date(a,b,0).getDate
 const WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
 const dm=s=>+s.slice(8)+'/'+ +s.slice(5,7);
 const dayName=s=>s===today()?'Hôm nay':s===shift(-1)?'Hôm qua':WD[toD(s).getDay()]+', '+dm(s)+(s.slice(0,4)===today().slice(0,4)?'':'/'+s.slice(0,4));
+const dayFull=s=>s===today()||s===shift(-1)?dayName(s)+', '+dm(s):dayName(s);
 const mName=m=>'Tháng '+ +m.slice(5)+', '+m.slice(0,4);
 
 /* nhóm: màu lấy từ các tờ tiền */
@@ -566,10 +568,13 @@ async function commit(t,old,{redo}={}){
   const late=setTimeout(()=>toast('Đang lưu khoản này.'),10000);
   try{
     const p=putTx(t,old?.date);if(S.view!==t.date.slice(0,7)){S.view=t.date.slice(0,7);S.day=null;S.cat=null;sync()}
-    const g=cat(t.cat);
-    toast((old?'Đã sửa: ':'Đã ghi: ')+(t.type==='thu'?'thu ':'')+vnd(t.amount)+', '+g.name.toLowerCase()+(t.date===today()?'':', '+dayName(t.date).toLowerCase()),'Hoàn tác',
+    const g=cat(t.cat);let said;
+    toast((said=(old?'Đã sửa: ':'Đã ghi: ')+(t.type==='thu'?'thu ':'')+vnd(t.amount)+', '+g.name.toLowerCase())+'\n'+dayFull(t.date),'Hoàn tác',
       ()=>(old?putTx(old,t.date):delTx(t)).catch(e=>toast(why(e))));
     draw();await p;
+    // cả ngày đó đã chi (hoặc thu) bao nhiêu, đọc thẳng từ sổ vì tháng cũ có thể chưa mở
+    const m=t.date.slice(0,7),day=(S.demo?txs(m):(await col(m).get()).docs.map(d=>clean(d.id,d.data()))).filter(x=>x.date===t.date),sp=$('toast').querySelector('span');
+    if(sp.textContent===said+'\n'+dayFull(t.date))sp.textContent=said+'\n'+dayFull(t.date)+(t.type==='thu'?' đã thu ':' đã chi ')+vnd(sumOf(day,t.type));
   }catch(e){toast(why(e),redo?'Mở lại':null,redo)}finally{clearTimeout(late)}
 }
 function remove(t){
@@ -595,9 +600,9 @@ function draw(){
   per.forEach((x,i)=>{const e=B.children[i];e.style.height=Math.min(100,x/cap*100)+'%';e.className=(x?x>cap*1.001?'cut':'':'zero')+(i+1===day?' on':'')});
   $('days').hidden=$('dayline').hidden=!nz.length;
   const R=$('day');R.max=n;R.value=day||1;
-  const ds=v+'-'+p2(day||1),dt=day?(S.day||v===cur?dayName(ds):'Nhiều nhất, '+dayName(ds).toLowerCase()):'';
+  const ds=v+'-'+p2(day||1),dt=day?(S.day||v===cur?dayFull(ds):'Nhiều nhất, '+dayName(ds).toLowerCase()):'';
   R.setAttribute('aria-valuetext',day?dt+': '+vnd(per[day-1]):'');
-  $('dayline').innerHTML=day?esc(dt)+': <span class="num">'+vnd(per[day-1])+'</span>':'Tháng này chưa chi khoản nào';
+  $('dayline').innerHTML=day?esc(dt)+(S.day||v===cur?' đã chi ':': ')+'<span class="num">'+vnd(per[day-1])+'</span>':'Tháng này chưa chi khoản nào';
   // ngân sách
   const bud=Number(setg().budget)||0;let h='';
   if(bud){
@@ -636,7 +641,7 @@ function drawList(list,loading){
     $('list').innerHTML='<div class="empty">'+(loading&&!S.err?'<p class="soft">Đang mở sổ…</p>':q||S.cat?'<p class="soft">Không có khoản nào khớp.</p>':'<p>Chưa có khoản nào. Gõ “35k cà phê” vào ô Ghi nhanh rồi bấm Ghi.</p>'+(any||S.demo?'':'<button type="button" class="plain" id="demoon">Xem thử với số liệu mẫu</button>'))+'</div>';return}
   let h='',d='';
   for(const t of l.slice(0,shown)){
-    if(t.date!==d){d=t.date;const o=sumOf(l.filter(x=>x.date===d),'chi');h+='<div class="dayhead"><span>'+dayName(d)+'</span>'+(o?'<span class="num">'+vnd(o)+'</span>':'')+'</div>'}
+    if(t.date!==d){d=t.date;const o=sumOf(l.filter(x=>x.date===d),'chi');h+='<div class="dayhead"><span>'+dayFull(d)+'</span>'+(o?'<span class="num">'+vnd(o)+'</span>':'')+'</div>'}
     const c=cat(t.cat);
     h+='<button type="button" class="row" data-id="'+esc(t.id)+'"><i class="bill" style="--c:'+esc(c.color)+'"></i><span><span>'+esc(t.note||c.name)+'</span>'+(t.note||t.pend?'<span class="small soft">'+(t.note?esc(c.name):'')+(t.pend?(t.note?', ':'')+'đang lưu':'')+'</span>':'')+'</span><span class="num'+(t.type==='thu'?' in':'')+'">'+(t.type==='thu'?'+':'')+vnd(t.amount)+'</span></button>';
   }
@@ -692,7 +697,7 @@ document.querySelectorAll('dialog').forEach(d=>{d.querySelector('[data-close]').
 function hint(){
   const raw=$('quick').value.trim(),h=$('qhint');h.classList.remove('err');
   if(!raw){h.textContent='Hiểu cả “hôm qua grab 45k”';return}
-  const p=parseQuick(raw);h.textContent=p.amount?(p.type==='thu'?'Thu ':'Chi ')+vnd(p.amount)+', '+cat(p.cat).name.toLowerCase()+', '+dayName(p.date||today()).toLowerCase():'Thêm số tiền, ví dụ 35k';
+  const p=parseQuick(raw);h.textContent=p.amount?(p.type==='thu'?'Thu ':'Chi ')+vnd(p.amount)+', '+cat(p.cat).name.toLowerCase()+', '+dayFull(p.date||today()).toLowerCase():'Thêm số tiền, ví dụ 35k';
 }
 $('quick').oninput=hint;
 $('qform').onsubmit=e=>{
@@ -818,7 +823,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 </script>
 <script>
 {
-const $=i=>document.getElementById(i),BAN='1.2';
+const $=i=>document.getElementById(i),BAN='1.3';
 /* cài ra màn hình chính */
 let ask=null;const app=matchMedia('(display-mode: standalone)');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('caidat').hidden=app.matches});
