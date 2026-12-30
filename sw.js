@@ -1,6 +1,6 @@
 /* Giữ trang để mở khi mất mạng và nhận bản mới. Không đụng tới sổ (kho "so-chi-tieu").
    Trang được cất trong IndexedDB riêng, không dùng Cache Storage, vì các app khác cùng địa chỉ github.io có thể dọn sạch Cache Storage. */
-const BAN='1.5';
+const BAN='1.6';
 const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('so-chi-tieu-trang',1);q.onupgradeneeded=()=>q.result.createObjectStore('trang');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const act=async(mode,f)=>{const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('trang',mode),q=f(t.objectStore('trang'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
 // chỉ nhận trang đúng bản này, vì máy chủ có thể trả sw.js mới kèm trang cũ
